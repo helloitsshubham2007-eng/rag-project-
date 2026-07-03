@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Email Agent — Settings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1220;
+    --panel:#101A2E;
+    --panel-2:#0D1626;
+    --border:#213052;
+    --border-soft:#1A2544;
+    --text:#E7EDF7;
+    --muted:#8B98B4;
+    --muted-2:#5D6B8C;
+    --accent:#5EEAD4;
+    --accent-dim:#2E5C56;
+    --amber:#F5B94D;
+    --red:#F0715A;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #12203a 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #0f1c33 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:48px 24px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  /* ---------- top status card ---------- */
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:10px;
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);}
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(28px,4vw,38px);
+    font-weight:700;
+    margin:0 0 8px;
+    letter-spacing:-0.01em;
+  }
+  .sub{color:var(--muted);font-size:15px;max-width:560px;line-height:1.5;margin:0 0 32px;}
+
+  .status-card{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:24px 26px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:20px;
+    box-shadow:0 20px 40px -24px rgba(0,0,0,.6);
+  }
+  .status-left{display:flex;gap:22px;flex-wrap:wrap;}
+  .stat-label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+  .stat-value{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600;}
+  .stat-value.mono{font-family:'IBM Plex Mono',monospace;font-size:16px;}
+  .pulse-ok{color:var(--accent);}
+
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    border:none;
+    border-radius:10px;
+    padding:12px 20px;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{
+    background:var(--accent);
+    color:#04211D;
+  }
+  .btn-primary:hover{box-shadow:0 0 0 3px rgba(94,234,212,.18);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+  .btn-ghost:hover{border-color:var(--accent-dim);background:rgba(94,234,212,.06);}
+
+  /* ---------- overlay / modal ---------- */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(5,8,16,.7);
+    backdrop-filter:blur(4px);
+    display:none;
+    align-items:flex-start;
+    justify-content:center;
+    padding:5vh 20px;
+    z-index:50;
+    overflow-y:auto;
+  }
+  .overlay.open{display:flex;}
+
+  .modal{
+    width:100%;
+    max-width:880px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 40px 80px -30px rgba(0,0,0,.75);
+    animation:rise .22s ease;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+  .modal-head{
+    padding:22px 26px;
+    border-bottom:1px solid var(--border-soft);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+  }
+  .modal-head h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:20px;margin:0 0 4px;
+  }
+  .modal-head p{margin:0;color:var(--muted);font-size:13px;}
+  .close-x{
+    background:transparent;border:1px solid var(--border);
+    color:var(--muted);width:32px;height:32px;border-radius:8px;
+    cursor:pointer;font-size:16px;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .close-x:hover{color:var(--text);border-color:var(--red);}
+
+  /* tabs */
+  .tabs{
+    display:flex;gap:4px;
+    padding:14px 26px 0;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .tab{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    color:var(--muted);
+    background:transparent;
+    border:none;
+    padding:10px 14px;
+    cursor:pointer;
+    position:relative;
+    letter-spacing:.02em;
+  }
+  .tab.active{color:var(--accent);}
+  .tab.active::after{
+    content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;background:var(--accent);border-radius:2px;
+  }
+
+  .modal-body{
+    display:grid;
+    grid-template-columns:1.15fr 1fr;
+    gap:0;
+    max-height:60vh;
+  }
+  .form-col{padding:22px 26px 26px;overflow-y:auto;max-height:60vh;}
+  .yaml-col{
+    background:var(--panel-2);
+    border-left:1px solid var(--border-soft);
+    padding:22px 22px 26px;
+    overflow-y:auto;
+    max-height:60vh;
+  }
+  .yaml-title{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--muted-2);
+    text-transform:uppercase;letter-spacing:.1em;
+    margin-bottom:12px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  pre#yamlPreview{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    line-height:1.7;
+    color:#B9E9DE;
+    white-space:pre-wrap;
+    word-break:break-word;
+    margin:0;
+  }
+  .yk{color:#7FD8CB;}
+  .ys{color:var(--amber);}
+  .yc{color:var(--muted-2);}
+
+  .field-group{margin-bottom:20px;}
+  .field-group legend{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--accent);margin-bottom:12px;padding:0;
+  }
+  label{
+    display:block;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:6px;
+    font-weight:500;
+  }
+  .field{margin-bottom:14px;}
+  .hint{font-size:11.5px;color:var(--muted-2);margin-top:5px;line-height:1.4;}
+
+  input[type=text], input[type=number], textarea, select{
+    width:100%;
+    background:#0B1526;
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:8px;
+    padding:10px 12px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  textarea{resize:vertical;min-height:70px;line-height:1.5;}
+  input:focus, textarea:focus, select:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(94,234,212,.12);
+  }
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  .switch-row{
+    display:flex;align-items:center;justify-content:space-between;
+    background:#0B1526;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px 14px;
+    margin-bottom:14px;
+  }
+  .switch-row .label-block .t{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+  .switch-row .label-block .d{font-size:11.5px;color:var(--muted-2);}
+  .switch{
+    position:relative;width:42px;height:24px;flex-shrink:0;
+    background:#22304F;border-radius:999px;cursor:pointer;
+    transition:background .15s ease;
+    margin-left:14px;
+  }
+  .switch.on{background:var(--accent-dim);}
+  .switch .knob{
+    position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+    background:var(--muted-2);transition:transform .15s ease, background .15s ease;
+  }
+  .switch.on .knob{transform:translateX(18px);background:var(--accent);}
+
+  .modal-foot{
+    padding:16px 26px;
+    border-top:1px solid var(--border-soft);
+    display:flex;justify-content:space-between;align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .save-hint{font-size:11.5px;color:var(--muted-2);font-family:'IBM Plex Mono',monospace;}
+  .foot-actions{display:flex;gap:10px;}
+
+  .toast{
+    position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#0F1A2E;border:1px solid var(--accent-dim);color:var(--text);
+    padding:12px 18px;border-radius:10px;
+    font-family:'IBM Plex Mono',monospace;font-size:13px;
+    display:flex;align-items:center;gap:10px;
+    opacity:0;pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:60;
+    box-shadow:0 20px 40px -20px rgba(0,0,0,.7);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast .tick{color:var(--accent);font-weight:700;}
+
+  ::-webkit-scrollbar{width:9px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#223052;border-radius:6px;}
+
+  @media (max-width:720px){
+    .modal-body{grid-template-columns:1fr;}
+    .yaml-col{border-left:none;border-top:1px solid var(--border-soft);max-height:280px;}
+    .row2{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="eyebrow"><span class="dot"></span>EMAIL AGENT · IDLE</div>
+  <h1>Outreach Agent</h1>
+  <p class="sub">Watches a CSV for new rows, drafts a personalized email for each one, and sends it via SMTP. Configure the source, drafting mode, and templates below.</p>
+
+  <div class="status-card">
+    <div class="status-left">
+      <div>
+        <div class="stat-label">Source file</div>
+        <div class="stat-value mono">leads.csv</div>
+      </div>
+      <div>
+        <div class="stat-label">Poll interval</div>
+        <div class="stat-value">60s</div>
+      </div>
+      <div>
+        <div class="stat-label">Drafting</div>
+        <div class="stat-value pulse-ok">AI</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="openModal">Configure agent</button>
+  </div>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle">Agent settings</h2>
+        <p>Maps directly to <code style="font-family:'IBM Plex Mono',monospace;color:var(--muted)">config.yaml</code> — copy the preview on the right back into your file.</p>
+      </div>
+      <button class="close-x" id="closeX" aria-label="Close">✕</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="source">Source</button>
+      <button class="tab" data-tab="drafting">Drafting</button>
+      <button class="tab" data-tab="templates">Templates</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-col">
+
+        <!-- SOURCE TAB -->
+        <div class="tab-panel" data-panel="source">
+          <fieldset class="field-group">
+            <legend>CSV source</legend>
+            <div class="field">
+              <label for="csv_path">CSV path</label>
+              <input type="text" id="csv_path" value="leads.csv">
+              <div class="hint">Path to the CSV you keep updated with new rows. Must include a header row.</div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="email_column">Email column</label>
+                <input type="text" id="email_column" value="email">
+              </div>
+              <div class="field">
+                <label for="id_column">ID column <span style="color:var(--muted-2)">(optional)</span></label>
+                <input type="text" id="id_column" placeholder="null — falls back to email">
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Polling</legend>
+            <div class="field">
+              <label for="poll_seconds">Check for new rows every (seconds)</label>
+              <input type="number" id="poll_seconds" value="60" min="5">
+              <div class="hint">Only used in continuous mode (running without <code style="font-family:inherit">--once</code>).</div>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- DRAFTING TAB -->
+        <div class="tab-panel" data-panel="drafting" style="display:none;">
+          <fieldset class="field-group">
+            <legend>Drafting mode</legend>
+            <div class="switch-row">
+              <div class="label-block">
+                <div class="t">Use AI drafting</div>
+                <div class="d">Requires ANTHROPIC_API_KEY in .env — falls back to templates if unset</div>
+              </div>
+              <div class="switch on" id="aiSwitch" role="switch" aria-checked="true" tabindex="0"><div class="knob"></div></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>AI instructions</legend>
+            <div class="field">
+              <label for="body_prompt">Body prompt</label>
+              <textarea id="body_prompt" rows="6">Write a short, friendly, professional outreach email (under 120 words) introducing our product to this new lead. Use their name and company naturally. Keep the tone warm but not salesy. Sign off as "The Team".</textarea>
+              <div class="hint">The model sees every column from the CSV row as context automatically.</div>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- TEMPLATES TAB -->
+        <div class="tab-panel" data-panel="templates" style="display:none;">
+          <fieldset class="field-group">
+            <legend>Fallback templates</legend>
+            <div class="hint" style="margin-bottom:14px;">Used when AI drafting is off, or if it fails. Insert row values with <code style="font-family:inherit">{column_name}</code>.</div>
+            <div class="field">
+              <label for="subject_template">Subject template</label>
+              <input type="text" id="subject_template" value="Great to connect, {name}!">
+            </div>
+            <div class="field">
+              <label for="body_template">Body template</label>
+              <textarea id="body_template" rows="7">Hi {name},
+
+Thanks for your interest — excited to connect with you and {company}.
+
+We'll follow up shortly with more details.
+
+Best,
+The Team</textarea>
+            </div>
+          </fieldset>
+        </div>
+
+      </div>
+
+      <div class="yaml-col">
+        <div class="yaml-title">config.yaml preview</div>
+        <pre id="yamlPreview"></pre>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="save-hint">⌥ changes stay local to this page until saved</span>
+      <div class="foot-actions">
+        <button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveBtn">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="tick">✓</span> Settings saved — status card updated</div>
+
+<script>
+  const overlay = document.getElementById('overlay');
+  const openModal = document.getElementById('openModal');
+  const closeX = document.getElementById('closeX');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const toast = document.getElementById('toast');
+  const aiSwitch = document.getElementById('aiSwitch');
+
+  function show(){ overlay.classList.add('open'); renderYaml(); }
+  function hide(){ overlay.classList.remove('open'); }
+
+  openModal.addEventListener('click', show);
+  closeX.addEventListener('click', hide);
+  cancelBtn.addEventListener('click', hide);
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) hide(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && overlay.classList.contains('open')) hide(); });
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const name = tab.dataset.tab;
+      document.querySelectorAll('.tab-panel').forEach(p=>{
+        p.style.display = (p.dataset.panel === name) ? 'block' : 'none';
+      });
+    });
+  });
+
+  // toggle switch
+  let aiOn = true;
+  function toggleAi(){
+    aiOn = !aiOn;
+    aiSwitch.classList.toggle('on', aiOn);
+    aiSwitch.setAttribute('aria-checked', aiOn);
+    renderYaml();
+  }
+  aiSwitch.addEventListener('click', toggleAi);
+  aiSwitch.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault(); toggleAi();} });
+
+  // live yaml preview
+  const ids = ['csv_path','email_column','id_column','poll_seconds','body_prompt','subject_template','body_template'];
+  ids.forEach(id=>{
+    document.getElementById(id).addEventListener('input', renderYaml);
+  });
+
+  function esc(s){
+    return (s||'').toString();
+  }
+
+  function indentBlock(text){
+    return esc(text).split('\n').map(l=>'  ' + l).join('\n');
+  }
+
+  function renderYaml(){
+    const csv_path = document.getElementById('csv_path').value || 'leads.csv';
+    const email_column = document.getElementById('email_column').value || 'email';
+    const id_column = document.getElementById('id_column').value;
+    const poll_seconds = document.getElementById('poll_seconds').value || '60';
+    const body_prompt = document.getElementById('body_prompt').value;
+    const subject_template = document.getElementById('subject_template').value;
+    const body_template = document.getElementById('body_template').value;
+
+    const pre = document.getElementById('yamlPreview');
+    pre.innerHTML =
+`<span class="yc"># Email Agent configuration</span>
+<span class="yk">csv_path:</span> <span class="ys">"${esc(csv_path)}"</span>
+<span class="yk">email_column:</span> <span class="ys">"${esc(email_column)}"</span>
+<span class="yk">id_column:</span> ${id_column ? `<span class="ys">"${esc(id_column)}"</span>` : '<span class="yc">null</span>'}
+<span class="yk">poll_seconds:</span> ${esc(poll_seconds)}
+<span class="yk">use_ai_drafting:</span> ${aiOn ? 'true' : 'false'}
+
+<span class="yk">body_prompt:</span> |
+${indentBlock(body_prompt)}
+
+<span class="yk">subject_template:</span> <span class="ys">"${esc(subject_template)}"</span>
+<span class="yk">body_template:</span> |
+${indentBlock(body_template)}`;
+  }
+
+  saveBtn.addEventListener('click', ()=>{
+    // reflect a couple of values back onto the status card
+    document.querySelector('.status-left .stat-value.mono').textContent = document.getElementById('csv_path').value || 'leads.csv';
+    document.querySelectorAll('.status-left .stat-value')[1].textContent = (document.getElementById('poll_seconds').value || '60') + 's';
+    document.querySelectorAll('.status-left .stat-value')[2].textContent = aiOn ? 'AI' : 'Template';
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), 2600);
+    hide();
+  });
+
+  renderYaml();
+</script>
+
+</body>
+</html>

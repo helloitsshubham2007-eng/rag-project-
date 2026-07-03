@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Email Agent configuration
+# ---------------------------------------------------------------------------
+
+# Path to the CSV file you keep updated with new rows (e.g. new leads).
+# It must have a header row. Example columns: name,email,company,notes
+csv_path: "leads.csv"
+
+# Which column holds the recipient's email address.
+email_column: "email"
+
+# (Optional) A column with a unique ID per row. If omitted, the email
+# address itself is used to detect duplicates.
+id_column: null
+
+# How often (in seconds) to check the CSV for new rows when running
+# in continuous mode (i.e. without --once).
+poll_seconds: 60
+
+# Whether to use the Anthropic API to write a personalized email.
+# Requires ANTHROPIC_API_KEY to be set in your .env file.
+# If false (or no API key set), the plain template below is used instead.
+use_ai_drafting: true
+
+# --- Used only if use_ai_drafting is true ---
+# Instructions for how the AI should write the email. It will see all
+# columns from the row as context (name, company, etc).
+body_prompt: |
+  Write a short, friendly, professional outreach email (under 120 words)
+  introducing our product to this new lead. Use their name and company
+  naturally. Keep the tone warm but not salesy. Sign off as "The Team".
+
+# --- Used only if use_ai_drafting is false (or as a fallback) ---
+# Plain templates. Use {column_name} to insert values from the CSV row.
+subject_template: "Great to connect, {name}!"
+body_template: |
+  Hi {name},
+
+  Thanks for your interest — excited to connect with you and {company}.
+
+  We'll follow up shortly with more details.
+
+  Best,
+  The Team
